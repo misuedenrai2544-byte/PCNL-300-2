@@ -1,31 +1,18 @@
 import streamlit as st
-import pandas as pd
-import joblib
+import pickle
+import numpy as np
 
-# 1. Nạp mô hình (Đảm bảo tên file khớp với file trên GitHub)
-model = joblib.load("xgboost_pcnl_model.pkl")
+st.title("Dự đoán sỏi thận PCNL")
 
-st.title("Dự đoán sạch sỏi sau tán sỏi qua da (PCNL)")
+# Load model
+model = pickle.load(open("xgboost_pcnl_model.pkl", "rb"))
 
-# 2. Tạo các ô nhập liệu (BMI, HU, Stone Size...)
-# (Phần này bạn đã viết trong các ô code trước)
-bmi = st.number_input("Nhập BMI", value=20.0)
-# ... thêm các input khác ...
+# Input demo (bạn sửa theo feature thật sau)
+feature1 = st.number_input("Feature 1")
+feature2 = st.number_input("Feature 2")
+feature3 = st.number_input("Feature 3")
 
 if st.button("Dự đoán"):
-    # 3. Tạo DataFrame dữ liệu
-    input_df = pd.DataFrame({
-        'BMI': [bmi],
-        # ... điền đủ các cột mô hình yêu cầu ...
-    })
-    
-    # 4. Dự đoán và hiển thị
-    pred = model.predict(input_df)[0]
-    proba = model.predict_proba(input_df)[0][1]
-    
-    if pred == 1:
-        st.success("✅ Dự đoán: SẠCH SỎI")
-    else:
-        st.error("❌ Dự đoán: KHÔNG SẠCH SỎI")
-        
-    st.metric("Xác suất sạch sỏi", f"{proba*100:.1f}%")
+    input_data = np.array([[feature1, feature2, feature3]])
+    result = model.predict(input_data)
+    st.success(f"Kết quả: {result}")
